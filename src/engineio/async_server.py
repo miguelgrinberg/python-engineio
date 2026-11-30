@@ -351,7 +351,7 @@ class AsyncServer(base_server.BaseServer):
                     except exceptions.EngineIOError:
                         if sid in self.sockets:  # pragma: no cover
                             await self.disconnect(sid)
-                            r = self._bad_request()
+                        r = self._bad_request()
                     except:  # pragma: no cover
                         # for any other unexpected errors, we log the error
                         # and keep going
