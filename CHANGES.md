@@ -1,5 +1,9 @@
 # python-engineio change log
 
+**Release 4.15.2** - 2026-12-02
+
+- Fix indentation error ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-engineio.git/commit/75b049495f40da9786563a2971b9bf1fa8aff558))
+
 **Release 4.15.1** - 2026-10-28
 
 - Reject requests before the connection completes ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-engineio.git/commit/89ce40654dcb23405e7f78b04d9b38aacf05987c))
