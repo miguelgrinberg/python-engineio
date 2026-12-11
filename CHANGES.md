@@ -1,5 +1,10 @@
 # python-engineio change log
 
+**Release 4.15.3** - 2026-12-11
+
+- Prevent 'Session is disconnected' errors in log [#10004](https://code.miguelgrinberg.com/miguelgrinberg/python-engineio.git/issues/10004) ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-engineio.git/commit/9b442be4720b5d2c58408752aa0c5b0247f2cbd5))
+- Static files: do not allow directory traversal on Windows [#10005](https://code.miguelgrinberg.com/miguelgrinberg/python-engineio.git/issues/10005) ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-engineio.git/commit/24e7d073c4fd2b27eababd82f6f0c8d69406ed79))
+
 **Release 4.15.2** - 2026-12-02
 
 - Fix indentation error ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-engineio.git/commit/75b049495f40da9786563a2971b9bf1fa8aff558))
