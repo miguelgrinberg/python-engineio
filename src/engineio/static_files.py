@@ -35,7 +35,7 @@ def get_static_file(path, static_files):
             elif path + '/' in static_files:
                 f = static_files[path + '/']
                 break
-    if '../' in extra_path:
+    if '../' in extra_path or '..\\' in extra_path:
         return None
     if f:
         if isinstance(f, str):
