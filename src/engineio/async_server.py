@@ -337,32 +337,37 @@ class AsyncServer(base_server.BaseServer):
                 self._log_error_once(f'Invalid session {sid}', 'bad-sid')
                 r = self._bad_request(f'Invalid session {sid}')
             else:
-                socket = self._get_socket(sid)
-                if not socket.connected:
-                    # cannot accept requests before connecting
-                    self._log_error_once(
-                        f'Socket for session {sid} is not connected',
-                        'not-connected')
-                    r = self._bad_request('Not connected')
-                elif not socket.upgraded:
-                    try:
-                        await socket.handle_post_request(environ)
-                        r = self._ok(jsonp_index=jsonp_index)
-                    except exceptions.EngineIOError:
-                        if sid in self.sockets:  # pragma: no cover
-                            await self.disconnect(sid)
-                        r = self._bad_request()
-                    except:  # pragma: no cover
-                        # for any other unexpected errors, we log the error
-                        # and keep going
-                        self.logger.exception('post request handler error')
-                        r = self._ok(jsonp_index=jsonp_index)
+                try:
+                    socket = self._get_socket(sid)
+                except KeyError as e:  # pragma: no cover
+                    self._log_error_once(f'{e} {sid}', 'bad-sid')
+                    r = self._bad_request(f'{e} {sid}')
                 else:
-                    # cannot accept HTTP requests once upgraded
-                    self._log_error_once(
-                        f'Unexpected HTTP request for session {sid}',
-                        'unexpected-http')
-                    r = self._bad_request('Unexpected HTTP request')
+                    if not socket.connected:
+                        # cannot accept requests before connecting
+                        self._log_error_once(
+                            f'Socket for session {sid} is not connected',
+                            'not-connected')
+                        r = self._bad_request('Not connected')
+                    elif not socket.upgraded:
+                        try:
+                            await socket.handle_post_request(environ)
+                            r = self._ok(jsonp_index=jsonp_index)
+                        except exceptions.EngineIOError:
+                            if sid in self.sockets:  # pragma: no cover
+                                await self.disconnect(sid)
+                            r = self._bad_request()
+                        except:  # pragma: no cover
+                            # for any other unexpected errors, we log the error
+                            # and keep going
+                            self.logger.exception('post request handler error')
+                            r = self._ok(jsonp_index=jsonp_index)
+                    else:
+                        # cannot accept HTTP requests once upgraded
+                        self._log_error_once(
+                            f'Unexpected HTTP request for session {sid}',
+                            'unexpected-http')
+                        r = self._bad_request('Unexpected HTTP request')
         elif method == 'OPTIONS':
             r = self._ok()
         else:
