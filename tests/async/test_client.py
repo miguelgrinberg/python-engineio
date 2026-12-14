@@ -139,7 +139,7 @@ class TestAsyncClient:
         ws = _session().ws_connect.return_value
         ws.receive = mock.AsyncMock()
         ws.receive.return_value.data = packet.Packet(
-            packet.MESSAGE,  # invaid on purpose
+            packet.MESSAGE,  # invalid on purpose
             {},
         ).encode()
         c = async_client.AsyncClient()
@@ -155,7 +155,7 @@ class TestAsyncClient:
         ws = c.http.ws_connect.return_value
         ws.receive = mock.AsyncMock()
         ws.receive.return_value.data = packet.Packet(
-            packet.MESSAGE,  # invaid on purpose
+            packet.MESSAGE,  # invalid on purpose
             {},
         ).encode()
         with pytest.raises(exceptions.ConnectionError,
@@ -170,7 +170,7 @@ class TestAsyncClient:
             ws = http.ws_connect.return_value
             ws.receive = mock.AsyncMock()
             ws.receive.return_value.data = packet.Packet(
-                packet.MESSAGE,  # invaid on purpose
+                packet.MESSAGE,  # invalid on purpose
                 {},
             ).encode()
             return http

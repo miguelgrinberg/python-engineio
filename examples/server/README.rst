@@ -33,4 +33,4 @@ Examples that are compatible with the Tornado framework.
 javascript
 ----------
 
-Examples that use the JavaScript version of Engine.IO for compatiblity testing.
+Examples that use the JavaScript version of Engine.IO for compatibility testing.

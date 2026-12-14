@@ -537,7 +537,7 @@ class Client(base_client.BaseClient):
                 self.write_loop_task.join()
             except AttributeError:  # pragma: no cover
                 if self.write_loop_task is not None:
-                    raise  # for any erros not related to task == None we raise
+                    raise  # for errors not related to task == None we raise
         if self.state == 'connected':
             self._trigger_event('disconnect', self.reason.TRANSPORT_ERROR,
                                 run_async=False)
@@ -594,7 +594,7 @@ class Client(base_client.BaseClient):
                 self.write_loop_task.join()
             except AttributeError:  # pragma: no cover
                 if self.write_loop_task is not None:
-                    raise  # for any erros not related to task == None we raise
+                    raise  # for errors not related to task == None we raise
         if self.state == 'connected':
             self._trigger_event('disconnect', self.reason.TRANSPORT_ERROR,
                                 run_async=False)
