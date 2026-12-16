@@ -218,6 +218,9 @@ class AsyncServer(base_server.BaseServer):
             environ = await translate_request(*args, **kwargs)
         else:
             environ = translate_request(*args, **kwargs)
+        if not environ:  # pragma: no cover
+            # if we don't get a valid environment there is not much we can do
+            return
 
         if self.cors_allowed_origins != []:
             # Validate the origin header if present
