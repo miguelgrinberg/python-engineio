@@ -524,6 +524,80 @@ class TestAsyncServer:
         assert ('Access-Control-Allow-Origin', 'http://foo') in headers
 
     @mock.patch('importlib.import_module')
+    async def test_connect_cors_headers_default_origin_proxy(
+        self, import_module
+    ):
+        a = self.get_async_mock({
+            'REQUEST_METHOD': 'GET',
+            'QUERY_STRING': 'EIO=4',
+            'wsgi.url_scheme': 'http',
+            'HTTP_HOST': 'foo',
+            'HTTP_ORIGIN': 'https://foo',
+            'HTTP_X_FORWARDED_PROTO': 'https',
+        })
+        import_module.side_effect = [a]
+        s = async_server.AsyncServer(cors_trust_forwarded_headers=True)
+        await s.handle_request('request')
+        assert a._async['make_response'].call_args[0][0] == '200 OK'
+        headers = a._async['make_response'].call_args[0][1]
+        assert ('Access-Control-Allow-Origin', 'https://foo') in headers
+
+    @mock.patch('importlib.import_module')
+    async def test_connect_cors_headers_default_origin_proxy_2(
+        self, import_module
+    ):
+        a = self.get_async_mock({
+            'REQUEST_METHOD': 'GET',
+            'QUERY_STRING': 'EIO=4',
+            'wsgi.url_scheme': 'http',
+            'HTTP_HOST': 'foo',
+            'HTTP_ORIGIN': 'https://bar',
+            'HTTP_X_FORWARDED_PROTO': 'https',
+            'HTTP_X_FORWARDED_HOST': 'bar',
+        })
+        import_module.side_effect = [a]
+        s = async_server.AsyncServer(cors_trust_forwarded_headers=True)
+        await s.handle_request('request')
+        assert a._async['make_response'].call_args[0][0] == '200 OK'
+        headers = a._async['make_response'].call_args[0][1]
+        assert ('Access-Control-Allow-Origin', 'https://bar') in headers
+
+    @mock.patch('importlib.import_module')
+    async def test_connect_cors_headers_default_origin_proxy_not_trusted(
+        self, import_module
+    ):
+        a = self.get_async_mock({
+            'REQUEST_METHOD': 'GET',
+            'QUERY_STRING': 'EIO=4',
+            'wsgi.url_scheme': 'http',
+            'HTTP_HOST': 'foo',
+            'HTTP_ORIGIN': 'https://foo',
+            'HTTP_X_FORWARDED_PROTO': 'https',
+        })
+        import_module.side_effect = [a]
+        s = async_server.AsyncServer(cors_trust_forwarded_headers=False)
+        await s.handle_request('request')
+        assert a._async['make_response'].call_args[0][0] == '400 BAD REQUEST'
+
+    @mock.patch('importlib.import_module')
+    async def test_connect_cors_headers_default_origin_proxy_not_trusted_2(
+        self, import_module
+    ):
+        a = self.get_async_mock({
+            'REQUEST_METHOD': 'GET',
+            'QUERY_STRING': 'EIO=4',
+            'wsgi.url_scheme': 'http',
+            'HTTP_HOST': 'foo',
+            'HTTP_ORIGIN': 'https://bar',
+            'HTTP_X_FORWARDED_PROTO': 'https',
+            'HTTP_X_FORWARDED_HOST': 'bar',
+        })
+        import_module.side_effect = [a]
+        s = async_server.AsyncServer(cors_trust_forwarded_headers=False)
+        await s.handle_request('request')
+        assert a._async['make_response'].call_args[0][0] == '400 BAD REQUEST'
+
+    @mock.patch('importlib.import_module')
     async def test_connect_cors_no_credentials(self, import_module):
         a = self.get_async_mock()
         import_module.side_effect = [a]

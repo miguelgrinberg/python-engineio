@@ -36,9 +36,9 @@ class BaseServer:
                  max_http_buffer_size=1000000, allow_upgrades=True,
                  http_compression=True, compression_threshold=1024,
                  cookie=None, cors_allowed_origins=None,
-                 cors_credentials=True, logger=False, json=None,
-                 async_handlers=True, monitor_clients=None, transports=None,
-                 **kwargs):
+                 cors_credentials=True, cors_trust_forwarded_headers=False,
+                 logger=False, json=None, async_handlers=True,
+                 monitor_clients=None, transports=None, **kwargs):
         self.ping_timeout = ping_timeout
         if isinstance(ping_interval, tuple):
             self.ping_interval = ping_interval[0]
@@ -53,6 +53,7 @@ class BaseServer:
         self.cookie = cookie
         self.cors_allowed_origins = cors_allowed_origins
         self.cors_credentials = cors_credentials
+        self.cors_trust_forwarded_headers = cors_trust_forwarded_headers
         self.async_handlers = async_handlers
         self.sockets = {}
         self.handlers = {}
@@ -288,16 +289,12 @@ class BaseServer:
                 allowed_origins.append('{scheme}://{host}'.format(
                     scheme=environ['wsgi.url_scheme'],
                     host=environ['HTTP_HOST']))
-                if 'HTTP_X_FORWARDED_PROTO' in environ or \
-                        'HTTP_X_FORWARDED_HOST' in environ:
-                    scheme = environ.get(
-                        'HTTP_X_FORWARDED_PROTO',
-                        environ['wsgi.url_scheme']).split(',')[0].strip()
-                    allowed_origins.append('{scheme}://{host}'.format(
-                        scheme=scheme, host=environ.get(
-                            'HTTP_X_FORWARDED_HOST',
-                            environ['HTTP_HOST']).split(
-                                ',')[0].strip()))
+                if self.cors_trust_forwarded_headers:
+                    fwd_host = environ.get('HTTP_X_FORWARDED_HOST',
+                                           environ['HTTP_HOST'])
+                    fwd_proto = environ.get('HTTP_X_FORWARDED_PROTO',
+                                            environ['wsgi.url_scheme'])
+                    allowed_origins.append(f'{fwd_proto}://{fwd_host}')
         elif self.cors_allowed_origins == '*':
             allowed_origins = None
         elif isinstance(self.cors_allowed_origins, str):

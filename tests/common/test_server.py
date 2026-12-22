@@ -687,15 +687,15 @@ class TestServer:
         headers = start_response.call_args[0][1]
         assert ('Access-Control-Allow-Origin', 'http://foo') in headers
 
-    def test_connect_cors_headers_default_origin_proxy_server(self):
-        s = server.Server()
+    def test_connect_cors_headers_default_origin_proxy(self):
+        s = server.Server(cors_trust_forwarded_headers=True)
         environ = {
             'REQUEST_METHOD': 'GET',
             'QUERY_STRING': 'EIO=4',
             'wsgi.url_scheme': 'http',
             'HTTP_HOST': 'foo',
             'HTTP_ORIGIN': 'https://foo',
-            'HTTP_X_FORWARDED_PROTO': 'https, ftp',
+            'HTTP_X_FORWARDED_PROTO': 'https',
         }
         start_response = mock.MagicMock()
         s.handle_request(environ, start_response)
@@ -703,22 +703,51 @@ class TestServer:
         headers = start_response.call_args[0][1]
         assert ('Access-Control-Allow-Origin', 'https://foo') in headers
 
-    def test_connect_cors_headers_default_origin_proxy_server2(self):
-        s = server.Server()
+    def test_connect_cors_headers_default_origin_proxy_2(self):
+        s = server.Server(cors_trust_forwarded_headers=True)
         environ = {
             'REQUEST_METHOD': 'GET',
             'QUERY_STRING': 'EIO=4',
             'wsgi.url_scheme': 'http',
             'HTTP_HOST': 'foo',
             'HTTP_ORIGIN': 'https://bar',
-            'HTTP_X_FORWARDED_PROTO': 'https, ftp',
-            'HTTP_X_FORWARDED_HOST': 'bar , baz',
+            'HTTP_X_FORWARDED_PROTO': 'https',
+            'HTTP_X_FORWARDED_HOST': 'bar',
         }
         start_response = mock.MagicMock()
         s.handle_request(environ, start_response)
         assert start_response.call_args[0][0] == '200 OK'
         headers = start_response.call_args[0][1]
         assert ('Access-Control-Allow-Origin', 'https://bar') in headers
+
+    def test_connect_cors_headers_default_origin_proxy_not_trusted(self):
+        s = server.Server(cors_trust_forwarded_headers=False)
+        environ = {
+            'REQUEST_METHOD': 'GET',
+            'QUERY_STRING': 'EIO=4',
+            'wsgi.url_scheme': 'http',
+            'HTTP_HOST': 'foo',
+            'HTTP_ORIGIN': 'https://foo',
+            'HTTP_X_FORWARDED_PROTO': 'https',
+        }
+        start_response = mock.MagicMock()
+        s.handle_request(environ, start_response)
+        assert start_response.call_args[0][0] == '400 BAD REQUEST'
+
+    def test_connect_cors_headers_default_origin_proxy_not_trusted_2(self):
+        s = server.Server(cors_trust_forwarded_headers=False)
+        environ = {
+            'REQUEST_METHOD': 'GET',
+            'QUERY_STRING': 'EIO=4',
+            'wsgi.url_scheme': 'http',
+            'HTTP_HOST': 'foo',
+            'HTTP_ORIGIN': 'https://bar',
+            'HTTP_X_FORWARDED_PROTO': 'https',
+            'HTTP_X_FORWARDED_HOST': 'bar',
+        }
+        start_response = mock.MagicMock()
+        s.handle_request(environ, start_response)
+        assert start_response.call_args[0][0] == '400 BAD REQUEST'
 
     def test_connect_cors_no_credentials(self):
         s = server.Server(cors_credentials=False)

@@ -61,6 +61,16 @@ class AsyncServer(base_server.BaseServer):
                                  to ``[]`` to disable CORS handling.
     :param cors_credentials: Whether credentials (cookies, authentication) are
                              allowed in requests to this server.
+    :param cors_trust_forwarded_headers: When ``cors_allowed_origins`` is
+                                     not set, this setting decides if
+                                     the ``X-Forwarded-Host`` and
+                                     ``X-Forwarded-Proto`` headers can
+                                     be used when checking for a
+                                     matching origin. The default is
+                                     ``False``. For security reasons,
+                                     set to ``True`` only when there is
+                                     a reverse proxy that sets these
+                                     headers.
     :param logger: To enable logging set to ``True`` or pass a logger object to
                    use. To disable logging set to ``False``. Note that fatal
                    errors are logged even when ``logger`` is ``False``.
