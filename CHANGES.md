@@ -1,5 +1,11 @@
 # python-engineio change log
 
+**Release 4.16.0** - 2026-12-24
+
+- Cleaner implementation of the same origin check for proxy servers ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-engineio.git/commit/00021c42e64f8c231ce23fac926e0ad09699e045))
+  **Note**: this change includes backwards incompatible behavior that improves security. Applications that rely on the `X-Forwarded-Proto` and `X-Forwarded-Host` headers from their reverse proxy for a CORS same-host check need to set `cors_trust_forwarded_headers=True` option.
+- Prevent `KeyError` exceptions for malformed or incomplete ASGI requests [#10006](https://code.miguelgrinberg.com/miguelgrinberg/python-engineio.git/issues/10006) ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-engineio.git/commit/da4657636356307cb4252788a99d66bd9ba287f0))
+
 **Release 4.15.3** - 2026-12-11
 
 - Prevent 'Session is disconnected' errors in log [#10004](https://code.miguelgrinberg.com/miguelgrinberg/python-engineio.git/issues/10004) ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-engineio.git/commit/9b442be4720b5d2c58408752aa0c5b0247f2cbd5))
