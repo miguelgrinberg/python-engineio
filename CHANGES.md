@@ -1,5 +1,9 @@
 # python-engineio change log
 
+**Release 4.16.1** - 2026-12-26
+
+- Remove dead code that supported the now unused JSONP variant of the polling transport ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-engineio.git/commit/a84a0de75b7ddc4e4cf3420ecb140d18da2f584b))
+
 **Release 4.16.0** - 2026-12-24
 
 - Cleaner implementation of the same origin check for proxy servers ([commit](https://code.miguelgrinberg.com/miguelgrinberg/python-engineio.git/commit/00021c42e64f8c231ce23fac926e0ad09699e045))
