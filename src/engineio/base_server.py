@@ -243,7 +243,7 @@ class BaseServer:
             raise KeyError('Session is disconnected')
         return s
 
-    def _ok(self, packets=None, headers=None, jsonp_index=None):
+    def _ok(self, packets=None, headers=None):
         """Generate a successful HTTP response."""
         if packets is not None:
             if headers is None:
@@ -251,8 +251,8 @@ class BaseServer:
             headers += [('Content-Type', 'text/plain; charset=UTF-8')]
             return {'status': '200 OK',
                     'headers': headers,
-                    'response': payload.Payload(packets=packets).encode(
-                        jsonp_index=jsonp_index).encode('utf-8')}
+                    'response': payload.Payload(
+                        packets=packets).encode().encode('utf-8')}
         else:
             return {'status': '200 OK',
                     'headers': [('Content-Type', 'text/plain')],

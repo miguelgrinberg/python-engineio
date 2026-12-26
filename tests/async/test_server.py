@@ -147,38 +147,6 @@ class TestAsyncServer:
         assert 'bar' not in s.sockets
 
     @mock.patch('importlib.import_module')
-    async def test_jsonp_not_supported(self, import_module):
-        a = self.get_async_mock(
-            {'REQUEST_METHOD': 'GET', 'QUERY_STRING': 'j=abc'}
-        )
-        import_module.side_effect = [a]
-        s = async_server.AsyncServer()
-        response = await s.handle_request('request')
-        assert response == 'response'
-        a._async['translate_request'].assert_called_once_with('request')
-        assert a._async['make_response'].call_count == 1
-        assert a._async['make_response'].call_args[0][0] == '400 BAD REQUEST'
-
-    @mock.patch('importlib.import_module')
-    async def test_jsonp_index(self, import_module):
-        a = self.get_async_mock(
-            {'REQUEST_METHOD': 'GET', 'QUERY_STRING': 'j=233'}
-        )
-        import_module.side_effect = [a]
-        s = async_server.AsyncServer()
-        response = await s.handle_request('request')
-        assert response == 'response'
-        a._async['translate_request'].assert_called_once_with('request')
-        assert a._async['make_response'].call_count == 1
-        assert a._async['make_response'].call_args[0][0] == '200 OK'
-        assert (
-            a._async['make_response']
-            .call_args[0][2]
-            .startswith(b'___eio[233]("')
-        )
-        assert a._async['make_response'].call_args[0][2].endswith(b'");')
-
-    @mock.patch('importlib.import_module')
     async def test_connect(self, import_module):
         a = self.get_async_mock()
         import_module.side_effect = [a]

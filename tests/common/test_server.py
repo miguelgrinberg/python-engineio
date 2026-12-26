@@ -409,22 +409,6 @@ class TestServer:
         with pytest.raises(KeyError):
             s._get_socket('foo')
 
-    def test_jsonp_with_bad_index(self):
-        s = server.Server()
-        environ = {'REQUEST_METHOD': 'GET', 'QUERY_STRING': 'EIO=4&j=abc'}
-        start_response = mock.MagicMock()
-        s.handle_request(environ, start_response)
-        assert start_response.call_args[0][0] == '400 BAD REQUEST'
-
-    def test_jsonp_index(self):
-        s = server.Server()
-        environ = {'REQUEST_METHOD': 'GET', 'QUERY_STRING': 'EIO=4&j=233'}
-        start_response = mock.MagicMock()
-        r = s.handle_request(environ, start_response)
-        assert start_response.call_args[0][0] == '200 OK'
-        assert r[0].startswith(b'___eio[233]("')
-        assert r[0].endswith(b'");')
-
     def test_connect(self):
         s = server.Server()
         environ = {'REQUEST_METHOD': 'GET', 'QUERY_STRING': 'EIO=4'}

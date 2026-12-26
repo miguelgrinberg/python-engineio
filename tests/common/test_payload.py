@@ -47,12 +47,6 @@ class TestPayload:
         assert p.packets == [pkt, pkt2, pkt2, pkt]
         assert p.encode() == '4abc\x1ebAwQFBg==\x1ebAwQFBg==\x1e4abc'
 
-    def test_encode_jsonp_payload(self):
-        pkt = packet.Packet(packet.MESSAGE, data='abc')
-        p = payload.Payload([pkt])
-        assert p.packets == [pkt]
-        assert p.encode(jsonp_index=233) == '___eio[233]("4abc");'
-
     def test_decode_jsonp_payload(self):
         p = payload.Payload(encoded_payload='d=4abc')
         assert p.encode() == '4abc'

@@ -226,8 +226,6 @@ class Server(base_server.BaseServer):
 
         method = environ['REQUEST_METHOD']
         query = urllib.parse.parse_qs(environ.get('QUERY_STRING', ''))
-        jsonp = False
-        jsonp_index = None
 
         # make sure the client uses an allowed transport
         transport = query.get('transport', ['polling'])[0]
@@ -249,19 +247,7 @@ class Server(base_server.BaseServer):
             start_response(r['status'], r['headers'])
             return [r['response']]
 
-        if 'j' in query:
-            jsonp = True
-            try:
-                jsonp_index = int(query['j'][0])
-            except (ValueError, KeyError, IndexError):
-                # Invalid JSONP index number
-                pass
-
-        if jsonp and jsonp_index is None:
-            self._log_error_once('Invalid JSONP index number',
-                                 'bad-jsonp-index')
-            r = self._bad_request('Invalid JSONP index number')
-        elif method == 'GET':
+        if method == 'GET':
             upgrade_header = environ.get('HTTP_UPGRADE').lower() \
                 if 'HTTP_UPGRADE' in environ else None
             if sid is None:
@@ -270,7 +256,7 @@ class Server(base_server.BaseServer):
                 if transport == 'polling' \
                         or transport == upgrade_header == 'websocket':
                     r = self._handle_connect(environ, start_response,
-                                             transport, jsonp_index)
+                                             transport)
                 else:
                     self._log_error_once('Invalid websocket upgrade',
                                          'bad-upgrade')
@@ -309,8 +295,7 @@ class Server(base_server.BaseServer):
                                 packets = socket.handle_get_request(
                                     environ, start_response)
                                 if isinstance(packets, list):
-                                    r = self._ok(packets,
-                                                 jsonp_index=jsonp_index)
+                                    r = self._ok(packets)
                                 else:
                                     r = packets
                             except exceptions.EngineIOError:
@@ -340,7 +325,7 @@ class Server(base_server.BaseServer):
                     elif not socket.upgraded:
                         try:
                             socket.handle_post_request(environ)
-                            r = self._ok(jsonp_index=jsonp_index)
+                            r = self._ok()
                         except exceptions.EngineIOError:
                             if sid in self.sockets:  # pragma: no cover
                                 self.disconnect(sid)
@@ -349,7 +334,7 @@ class Server(base_server.BaseServer):
                             # for any other unexpected errors, we log the error
                             # and keep going
                             self.logger.exception('post request handler error')
-                            r = self._ok(jsonp_index=jsonp_index)
+                            r = self._ok()
                     else:
                         # cannot accept HTTP requests once upgraded
                         self._log_error_once(
@@ -419,8 +404,7 @@ class Server(base_server.BaseServer):
         """
         return self._async['sleep'](seconds)
 
-    def _handle_connect(self, environ, start_response, transport,
-                        jsonp_index=None):
+    def _handle_connect(self, environ, start_response, transport):
         """Handle a client connection request."""
         if self.start_service_task:
             # start the service task to monitor connected clients
@@ -477,8 +461,7 @@ class Server(base_server.BaseServer):
                         })
                     )]
             try:
-                return self._ok(s.poll(), headers=headers,
-                                jsonp_index=jsonp_index)
+                return self._ok(s.poll(), headers=headers)
             except exceptions.QueueEmpty:
                 return self._bad_request()
 

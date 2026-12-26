@@ -12,19 +12,13 @@ class Payload:
         if encoded_payload is not None:
             self.decode(encoded_payload)
 
-    def encode(self, jsonp_index=None):
+    def encode(self):
         """Encode the payload for transmission."""
         encoded_payload = ''
         for pkt in self.packets:
             if encoded_payload:
                 encoded_payload += '\x1e'
             encoded_payload += pkt.encode(b64=True)
-        if jsonp_index is not None:
-            encoded_payload = '___eio[' + \
-                              str(jsonp_index) + \
-                              ']("' + \
-                              encoded_payload.replace('"', '\\"') + \
-                              '");'
         return encoded_payload
 
     def decode(self, encoded_payload):
